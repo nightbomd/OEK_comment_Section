@@ -167,7 +167,7 @@ filter.addEventListener("change", async (e) => {
   const location = e.target.value;
   const reviews = await loadReviews();
   if (location) {
-    const filtered = reviews.filter(r => r.location === location);
+    const filtered = reviews.filter(r => r.location.toLowerCase() === location.toLowerCase());
     showReviews(filtered);
   }
 });
