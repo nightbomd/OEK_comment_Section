@@ -3,13 +3,14 @@
 // We build this together. Type each step as we go.
 // =============================================================
 
-const API = "https://script.google.com/macros/s/AKfycbxDXPCZg2vU_seyciexZhLwirB8K8hjtzlI-30R_xA5W3FNN2iovshcTnSqRA8WRESIOA/exec";
+const API = "https://script.google.com/macros/s/AKfycbyqRIoKFMYWBBHStcFWLFqQP1flHNMocimXjIZrX97gnWLyGWd3Q6tZ-gDaWIix618jpw/exec";
 
 const form = document.getElementById("review-form");
 const submitButton = document.getElementById("submit-button");
 const message = document.getElementById("message");
 const reviewsBox = document.getElementById("reviews");
 const summary = document.getElementById("summary");
+const filterSelect = document.getElementById("filter");
 
 
 // ---------------------------------------------------------------
@@ -44,13 +45,35 @@ function showMessage(text, type) {
 async function loadReviews() {
   try {
     const response = await fetch(API);
+    if (!response.ok) {
+      throw new Error(`Reviews request failed (HTTP ${response.status}).`);
+    }
+
     const data = await response.json();
+    if (!Array.isArray(data)) {
+      throw new Error("The reviews API did not return a list.");
+    }
+
+    const locations = Array.from(form.elements.location.options, option => option.value).filter(Boolean);
+    const withLocation = data.filter(review => locations.includes(review.location)).length;
+    const missingLocation = data.filter(review => !review.location).length;
+    const unexpectedLocation = data.length - withLocation - missingLocation;
+
+    console.info("Review locations loaded", {
+      total: data.length,
+      withLocation,
+      missingLocation,
+      unexpectedLocation
+    });
+    if (missingLocation || unexpectedLocation) {
+      console.warn("Some reviews have a missing or unrecognized location.");
+    }
+
     showReviews(data);
-    console.log(data);
-  
     return data;
   } catch (error) {
-    console.log(error);
+    console.error("Could not load reviews or check locations:", error);
+    reviewsBox.textContent = "";
     showMessage("Error loading reviews", "error");
   }
 }
@@ -81,7 +104,9 @@ function showReviews(reviews) {
   reviewsBox.innerHTML = reviews.map(r => {
     return `
    <div class="card review">
+      ${r.location ? `<p>${clean(r.location)}</p>` : ""}
       <p>${clean(r.name)}</p>
+
       <p aria-label = "${r.rating}" class ="stars">${stars(clean(r.rating))}</p>
       <p>${clean(r.comment)}</p>
    </div>
@@ -129,6 +154,7 @@ async function postReview(event) {
   const review = {
     name: data.name,
     rating: parseInt(data.rating),
+    location: data.location,
     comment: data.comment
   };
 
@@ -137,7 +163,14 @@ async function postReview(event) {
 
 form.addEventListener("submit", postReview);
 
-
+filter.addEventListener("change", async (e) => {
+  const location = e.target.value;
+  const reviews = await loadReviews();
+  if (location) {
+    const filtered = reviews.filter(r => r.location === location);
+    showReviews(filtered);
+  }
+});
 // ---------------------------------------------------------------
 // Start it up (uncomment as we finish each step)
 // ---------------------------------------------------------------

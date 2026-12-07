@@ -1,105 +1,191 @@
-/* 3.06 Reviews: Maple Street Bakery */
+/* Overeasy Kitchen reviews */
 :root {
-  --brown: #606944;
-  --maple:  #192B3C;
-  --cream: #fbf6ee;
-  --line: #eadfce;
-  --ink: #2b2420;
+  --olive: #575f41;
+  --olive-dark: #41492f;
+  --cream: #faf3e0;
+  --paper: #fffdf5;
+  --line: #aaa58a;
+  --ink: #161711;
 }
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap');
 
-h1 {
-    font-family: 'Dancing Script', cursive;
-    font-weight: 200;
-}
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Montserrat", system-ui, sans-serif;
   color: var(--ink);
-  background: var(--cream);
-  line-height: 1.5;
+  background: transparent;
+  line-height: 1.55;
 }
 
 .hero {
-  background: var(--brown);
-  color: white;
-  text-align: center;
-  padding: 3rem 1rem 2.5rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  min-height: clamp(28rem, 62vh, 42rem);
+  padding-block: clamp(2.5rem, 9vh, 6rem) 1rem;
+  background: var(--olive);
 }
-.hero h1 { margin: .25rem 0; font-size: clamp(2rem, 5vw, 3rem); }
-.hero p { margin: 0; opacity: .9; }
-.kicker {
+.text {
+  font-weight: 600;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 30.5%;
+  background: linear-gradient(rgba(0, 0, 0, .25), rgba(0, 0, 0, .45)),
+    url("img.png") center 65% / cover no-repeat;
+}
+
+.hero-copy {
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1.25rem, 5vw, 4rem)
+    clamp(1.5rem, 4vw, 3.25rem) clamp(1.25rem, 14.5vw, 18rem);
+  background: var(--cream);
+}
+
+.hero-logo {
+  display: block;
+  width: clamp(12.5rem, 20vw, 16rem);
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 10rem 1rem 1rem 0;
+  }
+
+  .hero::before { left: 12%; }
+  .hero-copy { padding: 1.5rem; }
+}
+
+.hero h1,
+.panel h2 {
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .13em;
   text-transform: uppercase;
-  letter-spacing: .15em;
-  font-size: .8rem;
-  color: #f3c9a8;
 }
+
+.hero h1 {
+  margin: .3rem 0 .85rem;
+  font-size: clamp(1.45rem, 5vw, 2.6rem);
+  overflow-wrap: anywhere;
+}
+
+.hero h1::after,
+.panel h2::after {
+  content: "";
+  display: block;
+  width: 75%;
+  max-width: 18rem;
+  height: 3px;
+  margin-top: .55rem;
+  background: var(--olive);
+}
+
+.hero p { margin: 0; max-width: 27rem; }
 
 .layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
-  max-width: 1000px;
+  max-width: 1240px;
   margin: 2rem auto;
   padding: 0 1rem;
 }
+
 @media (min-width: 800px) {
-  .layout { grid-template-columns: 340px 1fr; align-items: start; }
+  .layout {
+    grid-template-columns: clamp(340px, 34vw, 425px) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
 .panel {
-  background: white;
-  border-radius: 14px;
+  background: var(--cream);
+  border-top: 4px solid var(--olive);
   padding: 1.5rem;
-  box-shadow: 0 2px 10px rgba(74, 47, 34, .08);
 }
-.panel h2 { margin-top: 0; color: var(--brown); }
+
+.panel h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
 
 #review-form { display: grid; gap: .35rem; }
 #review-form label { font-weight: 600; margin-top: .5rem; }
+
 input, select, textarea {
+  width: 100%;
+  min-width: 0;
   font: inherit;
+  color: inherit;
   padding: .6rem;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fffdf9;
+  border-radius: 0;
+  background: var(--paper);
 }
-input:focus, select:focus, textarea:focus {
-  outline: 3px solid #f3c9a8;
-  border-color: var(--maple);
+
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+#submit-button:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
 }
 
 #submit-button {
   margin-top: 1rem;
-  background: var(--maple);
+  background: var(--olive);
   color: white;
   border: 0;
-  border-radius: 8px;
   padding: .75rem;
   font: inherit;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
   cursor: pointer;
 }
-#submit-button:disabled { background: #a89a8f; cursor: wait; }
+
+#submit-button:hover { background: var(--olive-dark); }
+#submit-button:disabled { background: #6f715f; cursor: wait; }
 
 .message { font-weight: 600; min-height: 1.5em; }
 .message.success { color: #2f6b3a; }
 .message.error { color: #b3261e; }
-
-.summary { margin-top: -.5rem; color: #6b5a4e; }
-
-.reviews { display: grid; gap: 1rem; }
-.review {
-  border-left: 4px solid var(--maple);
-  background: #fffaf3;
-  border-radius: 0 10px 10px 0;
-  padding: .9rem 1.1rem;
+.review-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+  margin-bottom: 1rem;
 }
-.review h3 { margin: 0; font-size: 1.05rem; }
-.stars { color: var(--maple); letter-spacing: .1em; }
-.review p { margin: .35rem 0 0; }
-.date { font-size: .85rem; color: #8a7a6e; }
 
-footer { text-align: center; padding: 2rem 1rem; color: #8a7a6e; }
+.filter-label { font-weight: 600; }
+.filter-select { flex: 0 1 14rem; }
+
+.summary { margin: 0 0 .75rem; color: var(--olive-dark); }
+.summary:empty { display: none; }
+
+.reviews { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.review {
+  border-left: 4px solid var(--olive);
+  background: var(--paper);
+  padding: .9rem 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.review p { margin: .35rem 0 0; }
+.review p:first-child { margin-top: 0; font-weight: 700; }
+.stars { color: var(--olive); letter-spacing: .1em; }
+
+footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--olive-dark);
+}
